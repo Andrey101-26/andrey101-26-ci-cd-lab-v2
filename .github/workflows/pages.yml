@@ -1,0 +1,37 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ci-cd-pages-v2
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+
+      - name: Prepare site
+        run: |
+          mkdir site-v2
+          cp index.html site-v2/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site-v2
+
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
